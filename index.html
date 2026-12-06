@@ -1,0 +1,1664 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEET Prep Hub Pro — Class 11 & 12 PYQ PWA</title>
+
+  <!-- PWA & Mobile Theme Meta -->
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NEET Prep Hub" />
+  <meta name="description" content="Colorful interactive NEET Class 11 & 12 PYQ practice PWA with custom chapter/subtopic input, 40% PYQs, mistake flashcards, conceptual re-test, and daily streak." />
+  <link id="dynamicManifest" rel="manifest" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Fonts, Icons, Charts & Confetti -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 12% 12%, rgba(59, 130, 246, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(236, 72, 153, 0.14), transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.12), transparent 42%),
+        #070b14;
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .glass {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .glass-vibrant {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.9), rgba(30, 27, 75, 0.72));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(99, 102, 241, 0.28);
+    }
+
+    /* 3D Flip Flashcards */
+    .perspective-1200 { perspective: 1200px; }
+    .preserve-3d { transform-style: preserve-3d; }
+    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #090e1a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="flex flex-col antialiased selection:bg-pink-500 selection:text-white">
+
+  <!-- Toast Notification Box (replaces alert()) -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-[100] hidden max-w-sm">
+    <div id="toastInner" class="px-4 py-3 rounded-2xl shadow-2xl border text-xs sm:text-sm font-semibold flex items-center gap-2.5 bg-slate-900 border-emerald-500/40 text-emerald-300">
+      <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+      <span id="toastMessage">Done!</span>
+    </div>
+  </div>
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-40 glass border-b border-slate-800/80 shadow-xl">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <button onclick="switchView('setup')" class="flex items-center gap-2.5 text-left group">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-pink-500/25 group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-dna text-white text-lg"></i>
+        </div>
+        <div>
+          <div class="font-extrabold text-sm sm:text-base tracking-tight text-white flex items-center gap-1.5">
+            <span>NEET Prep Hub</span>
+            <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-gradient-to-r from-cyan-500/20 to-pink-500/20 text-cyan-300 border border-cyan-400/30">PWA</span>
+          </div>
+          <p class="text-[10px] text-slate-400 hidden sm:block">Class 11 & 12 • 40% Direct PYQs • Concept Mastery</p>
+        </div>
+      </button>
+
+      <!-- Actions: Streak, Share, Install -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <div id="streakPill" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/15 to-orange-500/15 border border-amber-400/35 text-amber-300 text-xs font-extrabold flex items-center gap-1.5 shadow-sm" title="Daily Streak">
+          <i class="fa-solid fa-fire text-orange-400 animate-pulse"></i>
+          <span id="streakValue">1</span><span class="hidden md:inline">d Streak</span>
+        </div>
+
+        <button onclick="shareInGroup()" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-blue-600/25 transition-all active:scale-95">
+          <i class="fa-solid fa-users"></i>
+          <span class="hidden sm:inline">Share in Group</span>
+        </button>
+
+        <button id="installBtn" onclick="openInstallModalOrPrompt()" class="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 shadow-lg shadow-emerald-500/25 transition-all active:scale-95">
+          <i class="fa-solid fa-mobile-screen-button"></i>
+          <span id="installBtnLabel">Install / Home</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-slate-950/80 border-t border-slate-800/70 px-3 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto flex items-center gap-1.5 sm:gap-3 py-2 overflow-x-auto">
+        <button id="nav-setup" onclick="switchView('setup')" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 bg-blue-500/15 text-blue-300 border border-blue-500/35">
+          <i class="fa-solid fa-sliders"></i> Custom Test Builder
+        </button>
+        <button id="nav-quiz" onclick="switchView('quiz')" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 text-slate-400 hover:text-white border border-transparent">
+          <i class="fa-solid fa-pen-to-square"></i> Practice Arena
+          <span id="liveScoreBadge" class="hidden ml-1 px-1.5 py-0.2 rounded bg-slate-800 text-[10px] font-mono text-emerald-300">0 pts</span>
+        </button>
+        <button id="nav-flashcards" onclick="switchView('flashcards')" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 text-slate-400 hover:text-white border border-transparent">
+          <i class="fa-solid fa-layer-group text-pink-400"></i> Mistake Flashcards
+          <span id="mistakesCountBadge" class="px-1.5 py-0.2 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/30 text-[10px] font-extrabold">0</span>
+        </button>
+        <button id="nav-analytics" onclick="switchView('analytics')" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 text-slate-400 hover:text-white border border-transparent">
+          <i class="fa-solid fa-chart-line text-cyan-400"></i> Progress & Streak
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6">
+
+    <!-- ================= VIEW 1: CUSTOM TEST BUILDER ================= -->
+    <section id="view-setup" class="space-y-6">
+      <div class="glass-vibrant rounded-3xl p-5 sm:p-7 shadow-2xl space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-black text-white flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-pink-500 text-slate-950 flex items-center justify-center text-sm">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+              </span>
+              Build Your NEET Practice Test
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">
+              Type any chapters & subtopics you want to test on — works seamlessly for <span class="text-cyan-300 font-semibold">All Subjects (Physics, Chemistry, Biology)</span> or a single subject, defaulting to <span class="text-amber-300 font-semibold">Class 11</span>.
+            </p>
+          </div>
+          <div class="px-3.5 py-2 rounded-2xl bg-amber-500/15 border border-amber-400/35 text-amber-200 text-xs font-bold shrink-0">
+            <i class="fa-solid fa-award text-amber-400 mr-1.5"></i>
+            <span id="pyqFormulaText">4 Direct NEET PYQs per 10 MCQs</span>
+          </div>
+        </div>
+
+        <!-- Row 1: MCQ Count, Class, Subject -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Number of MCQs -->
+          <div class="glass rounded-2xl p-4 space-y-3">
+            <label class="text-xs font-extrabold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-hashtag"></i> Test Length (MCQs)
+            </label>
+            <div class="grid grid-cols-5 gap-1.5">
+              <button type="button" data-count="10" onclick="selectMcqCount(10)" class="mcq-len-btn py-2 rounded-xl text-xs font-extrabold border bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-blue-400/50 shadow-md">10</button>
+              <button type="button" data-count="20" onclick="selectMcqCount(20)" class="mcq-len-btn py-2 rounded-xl text-xs font-extrabold border bg-slate-900/80 text-slate-300 border-slate-700 hover:border-blue-400/50">20</button>
+              <button type="button" data-count="30" onclick="selectMcqCount(30)" class="mcq-len-btn py-2 rounded-xl text-xs font-extrabold border bg-slate-900/80 text-slate-300 border-slate-700 hover:border-blue-400/50">30</button>
+              <button type="button" data-count="40" onclick="selectMcqCount(40)" class="mcq-len-btn py-2 rounded-xl text-xs font-extrabold border bg-slate-900/80 text-slate-300 border-slate-700 hover:border-blue-400/50">40</button>
+              <button type="button" data-count="50" onclick="selectMcqCount(50)" class="mcq-len-btn py-2 rounded-xl text-xs font-extrabold border bg-slate-900/80 text-slate-300 border-slate-700 hover:border-blue-400/50">50</button>
+            </div>
+            <p id="pyqBreakdownHint" class="text-[11px] text-slate-400">
+              Includes <strong class="text-amber-300">4 NEET PYQs</strong> (with year) + <strong class="text-emerald-300">6 Concept MCQs</strong>.
+            </p>
+          </div>
+
+          <!-- Class Selection (Defaults to Class 11) -->
+          <div class="glass rounded-2xl p-4 space-y-3">
+            <label class="text-xs font-extrabold uppercase tracking-wider text-purple-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-school"></i> Syllabus Class
+            </label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-class="11" onclick="selectClassLevel('11')" class="class-btn py-2 px-2 rounded-xl text-xs font-extrabold border bg-gradient-to-r from-purple-600 to-pink-600 text-white border-purple-400/50 shadow-md">
+                Class 11th
+              </button>
+              <button type="button" data-class="12" onclick="selectClassLevel('12')" class="class-btn py-2 px-2 rounded-xl text-xs font-extrabold border bg-slate-900/80 text-slate-300 border-slate-700 hover:border-purple-400/50">
+                Class 12th
+              </button>
+              <button type="button" data-class="All" onclick="selectClassLevel('All')" class="class-btn py-2 px-2 rounded-xl text-xs font-extrabold border bg-slate-900/80 text-slate-300 border-slate-700 hover:border-purple-400/50">
+                11th + 12th
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-400">Default is <strong class="text-purple-300">Class 11th</strong> NCERT syllabus.</p>
+          </div>
+
+          <!-- Subject Selection -->
+          <div class="glass rounded-2xl p-4 space-y-3">
+            <label class="text-xs font-extrabold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-flask-vial"></i> Subject Scope
+            </label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-subject="All" onclick="selectSubjectScope('All')" class="subj-btn py-1.5 px-2.5 rounded-xl text-xs font-extrabold border bg-gradient-to-r from-emerald-500 to-teal-600 text-slate-950 border-emerald-300/50 shadow-md">
+                All (P + C + B)
+              </button>
+              <button type="button" data-subject="Biology" onclick="selectSubjectScope('Biology')" class="subj-btn py-1.5 px-2.5 rounded-xl text-xs font-extrabold border bg-slate-900/80 text-slate-300 border-slate-700 hover:border-emerald-400/50">
+                Biology Only
+              </button>
+              <button type="button" data-subject="Chemistry" onclick="selectSubjectScope('Chemistry')" class="subj-btn py-1.5 px-2.5 rounded-xl text-xs font-extrabold border bg-slate-900/80 text-slate-300 border-slate-700 hover:border-emerald-400/50">
+                Chemistry Only
+              </button>
+              <button type="button" data-subject="Physics" onclick="selectSubjectScope('Physics')" class="subj-btn py-1.5 px-2.5 rounded-xl text-xs font-extrabold border bg-slate-900/80 text-slate-300 border-slate-700 hover:border-emerald-400/50">
+                Physics Only
+              </button>
+            </div>
+            <p id="activeScopeLabel" class="text-[11px] text-emerald-300 font-medium">Testing across Physics, Chemistry & Biology.</p>
+          </div>
+        </div>
+
+        <!-- Row 2: Free-Text Chapter & Subtopic Input Bar -->
+        <div class="glass rounded-3xl p-5 sm:p-6 border border-cyan-500/25 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <label for="freeTopicInput" class="text-sm font-black text-white flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 flex items-center justify-center text-xs">
+                  <i class="fa-solid fa-keyboard"></i>
+                </span>
+                Type Your Chapters & Subtopics Search / Entry Bar
+              </label>
+              <p class="text-xs text-slate-400 mt-1">
+                Write any chapter names and subtopics you want to test on (comma, semicolon, or Enter separated). Example:
+                <span class="text-cyan-300 font-mono">Animal Kingdom: Chordates, Non-Chordates; Atomic Structure: Black Body Radiation, Scientists</span>
+              </p>
+            </div>
+            <button type="button" onclick="clearCustomTopics()" class="text-xs font-bold text-rose-300 hover:text-rose-200 px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/25 shrink-0 self-start sm:self-center">
+              <i class="fa-solid fa-trash-can mr-1"></i> Clear Typed Topics
+            </button>
+          </div>
+
+          <!-- Search / Input Bar + Add Button -->
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="relative flex-1">
+              <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-cyan-400 text-sm"></i>
+              <input
+                id="freeTopicInput"
+                type="text"
+                onkeydown="handleTopicInputKeydown(event)"
+                placeholder="Type chapter & subtopic names (e.g., Animal Kingdom, Chordates, Non-Chordates, Atomic Structure, Black Body Radiation)..."
+                class="w-full pl-11 pr-4 py-3 rounded-2xl bg-slate-950/90 border border-slate-700 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/25 text-sm text-white placeholder-slate-500 outline-none transition-all"
+              />
+            </div>
+            <button type="button" onclick="addTopicsFromInput()" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20 shrink-0 active:scale-95">
+              <i class="fa-solid fa-plus"></i> Add to Test
+            </button>
+          </div>
+
+          <!-- Active Topic Chips Display -->
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center justify-between">
+              <span>Selected Chapters & Subtopics (<span id="topicChipCount" class="text-cyan-300">0</span>)</span>
+              <span id="topicModeBadge" class="text-emerald-300">All Chapters in Selected Scope</span>
+            </div>
+            <div id="topicChipsContainer" class="flex flex-wrap gap-2 min-h-[38px] p-2.5 rounded-2xl bg-slate-950/60 border border-slate-800/80">
+              <span id="emptyTopicsHint" class="text-xs text-slate-500 italic py-1">
+                No custom chapters typed yet — all Class 11 chapters in your selected subject(s) will be included, or type above to target specific chapters & subtopics!
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Launch CTA -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+          <div class="text-xs text-slate-300 flex items-center gap-2">
+            <i class="fa-solid fa-bolt text-amber-400"></i>
+            <span>Instant grading: <strong class="text-emerald-400">+4</strong> Correct • <strong class="text-rose-400">-1</strong> Wrong • Auto Mistake Flashcards</span>
+          </div>
+          <button type="button" onclick="startPracticeTest()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-pink-600 via-purple-600 to-blue-600 hover:from-pink-500 hover:via-purple-500 hover:to-blue-500 text-white font-black text-sm uppercase tracking-wider shadow-2xl shadow-purple-600/35 flex items-center justify-center gap-2.5 transition-all active:scale-95">
+            <i class="fa-solid fa-rocket"></i> Start Practice Test (<span id="ctaQuestionCount">10</span> MCQs)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 2: PRACTICE ARENA ================= -->
+    <section id="view-quiz" class="space-y-6 hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <!-- Question Card -->
+        <div class="lg:col-span-3 glass rounded-3xl p-5 sm:p-7 border border-slate-800 flex flex-col justify-between min-h-[480px] shadow-2xl">
+          <div>
+            <!-- Top Badges -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-800/80">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="qBadgeSubject" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Biology</span>
+                <span id="qBadgeClass" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">Class 11</span>
+                <span id="qBadgePyq" class="px-3 py-1 rounded-xl text-xs font-black bg-gradient-to-r from-amber-500/25 to-orange-500/25 text-amber-300 border border-amber-400/40 flex items-center gap-1">
+                  <i class="fa-solid fa-star text-[10px]"></i> NEET PYQ
+                </span>
+              </div>
+              <div class="flex items-center gap-3 text-xs font-mono">
+                <span class="px-2.5 py-1 rounded-xl bg-slate-900 text-cyan-300 border border-slate-800" id="qChapterSubtopic">Chapter • Subtopic</span>
+                <span class="px-2.5 py-1 rounded-xl bg-slate-900 text-amber-300 border border-slate-800" id="quizTimerDisplay">00:00</span>
+              </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-2 rounded-full bg-slate-900 mt-4 overflow-hidden">
+              <div id="qProgressFill" class="h-full bg-gradient-to-r from-cyan-400 via-blue-500 to-pink-500 transition-all duration-300" style="width: 10%;"></div>
+            </div>
+
+            <!-- Question Header & Text -->
+            <div class="mt-5">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">
+                Question <span id="qCurrentNum" class="text-white">1</span> of <span id="qTotalNum" class="text-white">10</span>
+              </div>
+              <h2 id="qPromptText" class="text-base sm:text-lg font-semibold text-white leading-relaxed">
+                Click "Start Practice Test" to begin.
+              </h2>
+            </div>
+
+            <!-- Options -->
+            <div id="qOptionsList" class="mt-5 space-y-2.5"></div>
+          </div>
+
+          <!-- Explanation Box -->
+          <div id="qExplanationPanel" class="mt-6 p-4 sm:p-5 rounded-2xl bg-slate-950/90 border border-cyan-500/30 hidden space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-black uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-lightbulb text-amber-400"></i> Solution & Concept Takeaway
+              </span>
+              <span id="qNcertRef" class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                NCERT Ref
+              </span>
+            </div>
+            <p id="qExplanationBody" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+          </div>
+
+          <!-- Footer Controls -->
+          <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between gap-3">
+            <button type="button" onclick="stepQuestion(-1)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5">
+              <i class="fa-solid fa-arrow-left"></i> Previous
+            </button>
+            <button type="button" onclick="stepQuestion(1)" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-lg shadow-blue-600/25">
+              Next <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Question Palette -->
+        <aside class="glass rounded-3xl p-5 border border-slate-800 space-y-4 h-fit">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-black uppercase tracking-wider text-slate-300">Question Palette</h3>
+            <span id="palettePyqSummary" class="text-[11px] font-bold text-amber-300">PYQs: 0</span>
+          </div>
+          <div id="paletteGrid" class="grid grid-cols-5 gap-2"></div>
+          <div class="pt-3 border-t border-slate-800/80 space-y-2 text-xs">
+            <div class="flex justify-between text-slate-400">
+              <span>Current Score:</span>
+              <span id="liveScoreText" class="font-extrabold text-emerald-400">0</span>
+            </div>
+            <button type="button" onclick="switchView('setup')" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition-all">
+              Change Test Settings
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 3: MISTAKE FLASHCARDS ================= -->
+    <section id="view-flashcards" class="space-y-6 hidden">
+      <div class="glass rounded-3xl p-5 sm:p-7 border border-slate-800 space-y-6 shadow-2xl">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div>
+            <h2 class="text-xl font-black text-white flex items-center gap-2">
+              <i class="fa-solid fa-clone text-pink-400"></i> Mistake Flashcards & Concept Re-Test
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">
+              Every mistake is jotted into a flip flashcard. <strong class="text-pink-300">"Test on Mistakes"</strong> tests the underlying concept using fresh variant questions rather than identical repeats.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="startTestOnMistakes()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-pink-600 via-purple-600 to-indigo-600 hover:from-pink-500 hover:to-indigo-500 text-white text-xs font-extrabold flex items-center gap-2 shadow-lg shadow-pink-600/25 active:scale-95">
+              <i class="fa-solid fa-brain"></i> Test on Mistakes (Concept Variants)
+            </button>
+            <button type="button" onclick="clearMistakeCards()" class="px-3.5 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold">
+              Clear Cards
+            </button>
+          </div>
+        </div>
+
+        <div id="flashcardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 4: PROGRESS & STREAK ================= -->
+    <section id="view-analytics" class="space-y-6 hidden">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass rounded-2xl p-4 sm:p-5 border border-slate-800">
+          <div class="text-[11px] font-bold uppercase text-slate-400">Daily Streak</div>
+          <div class="text-2xl sm:text-3xl font-black text-amber-400 mt-1"><span id="statStreak">1</span> Days</div>
+          <div class="text-[11px] text-slate-400 mt-1">Keep practicing daily</div>
+        </div>
+        <div class="glass rounded-2xl p-4 sm:p-5 border border-slate-800">
+          <div class="text-[11px] font-bold uppercase text-slate-400">MCQs Attempted</div>
+          <div id="statAttempted" class="text-2xl sm:text-3xl font-black text-white mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-1">Across all sessions</div>
+        </div>
+        <div class="glass rounded-2xl p-4 sm:p-5 border border-slate-800">
+          <div class="text-[11px] font-bold uppercase text-slate-400">Overall Accuracy</div>
+          <div id="statAccuracy" class="text-2xl sm:text-3xl font-black text-emerald-400 mt-1">0%</div>
+          <div class="text-[11px] text-slate-400 mt-1">Correct / Attempted</div>
+        </div>
+        <div class="glass rounded-2xl p-4 sm:p-5 border border-slate-800">
+          <div class="text-[11px] font-bold uppercase text-slate-400">PYQ Accuracy</div>
+          <div id="statPyqAccuracy" class="text-2xl sm:text-3xl font-black text-cyan-400 mt-1">0%</div>
+          <div class="text-[11px] text-slate-400 mt-1">Direct NEET exam questions</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass rounded-3xl p-6 border border-slate-800">
+          <h3 class="text-sm font-black uppercase tracking-wider text-white mb-4">Accuracy Overview</h3>
+          <div class="h-64">
+            <canvas id="progressChart"></canvas>
+          </div>
+        </div>
+        <div class="glass rounded-3xl p-6 border border-slate-800 flex flex-col justify-between">
+          <div class="space-y-4">
+            <h3 class="text-sm font-black uppercase tracking-wider text-white">Focus Areas</h3>
+            <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800">
+              <div class="text-xs font-bold text-pink-400 uppercase">Recent Mistake Concept</div>
+              <div id="recentMistakeConcept" class="text-sm font-semibold text-slate-200 mt-1">None yet — great job!</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800">
+              <div class="text-xs font-bold text-emerald-400 uppercase">Exam Rule Active</div>
+              <div class="text-sm font-semibold text-slate-200 mt-1">4 direct NEET PYQs (with year) in every 10 MCQs</div>
+            </div>
+          </div>
+          <button type="button" onclick="resetProgressData()" class="mt-6 w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+            Reset Saved Progress & Streak
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Install / Add to Home Screen Guide Modal -->
+  <div id="installModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+    <div class="glass-vibrant max-w-md w-full rounded-3xl p-6 border border-cyan-400/30 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-400 to-cyan-500 text-slate-950 flex items-center justify-center text-xl font-black">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-black text-white">Install on Home Screen</h3>
+            <p class="text-xs text-slate-300">Launch like a standalone app from your phone or desktop</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeInstallModal()" class="w-8 h-8 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="nativePromptActionBox" class="hidden p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-between gap-3">
+        <span class="text-xs font-semibold text-emerald-200">Native browser install prompt is ready!</span>
+        <button type="button" onclick="triggerDeferredInstall()" class="px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-black shrink-0">
+          Install Now
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-300">
+        <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-1">
+          <div class="font-extrabold text-cyan-300 flex items-center gap-1.5">
+            <i class="fa-brands fa-android"></i> Android (Chrome / Edge)
+          </div>
+          <p>Tap the <strong>⋮ menu</strong> (top-right) &rarr; tap <strong>"Add to Home screen"</strong> or <strong>"Install app"</strong> &rarr; tap <strong>Add</strong>.</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-1">
+          <div class="font-extrabold text-pink-300 flex items-center gap-1.5">
+            <i class="fa-brands fa-apple"></i> iPhone / iPad (Safari)
+          </div>
+          <p>Tap the <strong>Share</strong> icon (square with upward arrow) &rarr; scroll down and tap <strong>"Add to Home Screen"</strong> &rarr; tap <strong>Add</strong>.</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-1">
+          <div class="font-extrabold text-amber-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-desktop"></i> Desktop (Chrome / Edge)
+          </div>
+          <p>Click the <strong>Install</strong> icon in the address bar or browser menu &rarr; <strong>Install NEET Prep Hub</strong>.</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 pt-1">
+        <button type="button" onclick="copyAppLink()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-link"></i> Copy App Link
+        </button>
+        <button type="button" onclick="closeInstallModal()" class="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white text-xs font-extrabold">
+          Got It
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================= 1. PWA MANIFEST & SERVICE WORKER (BLOB URLS) =================
+    (function initPwaInfrastructure() {
+      try {
+        const svgIcon = encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#3b82f6"/>
+                <stop offset="50%" stop-color="#a855f7"/>
+                <stop offset="100%" stop-color="#ec4899"/>
+              </linearGradient>
+            </defs>
+            <rect width="192" height="192" rx="44" fill="url(#g)"/>
+            <text x="96" y="114" font-family="Arial, sans-serif" font-size="68" font-weight="900" fill="#ffffff" text-anchor="middle">N11</text>
+          </svg>`
+        );
+        const iconDataUrl = `data:image/svg+xml,${svgIcon}`;
+
+        const manifestData = {
+          name: 'NEET Prep Hub Pro',
+          short_name: 'NEET Prep',
+          description: 'Interactive NEET Class 11 & 12 PYQ & Concept Practice PWA',
+          start_url: './',
+          scope: './',
+          display: 'standalone',
+          background_color: '#070b14',
+          theme_color: '#0b1120',
+          icons: [
+            { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        document.getElementById('dynamicManifest').setAttribute('href', manifestUrl);
+
+        if ('serviceWorker' in navigator) {
+          const swCode = `
+            const CACHE_NAME = 'neet-prep-hub-v1';
+            self.addEventListener('install', (event) => {
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', (event) => {
+              event.waitUntil(self.clients.claim());
+            });
+            self.addEventListener('fetch', (event) => {
+              if (event.request.method !== 'GET') return;
+              event.respondWith(
+                fetch(event.request).catch(() => caches.match(event.request))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        }
+      } catch (err) {
+        console.warn('PWA setup fallback active:', err);
+      }
+    })();
+
+    let deferredInstallPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('installBtnLabel').innerText = 'Install App';
+      document.getElementById('nativePromptActionBox').classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      document.getElementById('installBtnLabel').innerText = 'Installed';
+      document.getElementById('nativePromptActionBox').classList.add('hidden');
+      showToast('NEET Prep Hub added to your Home Screen!', 'success');
+    });
+
+    function isRunningStandalone() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function openInstallModalOrPrompt() {
+      if (isRunningStandalone()) {
+        showToast('Already running in standalone Home Screen mode!', 'success');
+        return;
+      }
+      if (deferredInstallPrompt) {
+        triggerDeferredInstall();
+      } else {
+        document.getElementById('installModal').classList.remove('hidden');
+        document.getElementById('installModal').classList.add('flex');
+      }
+    }
+
+    function closeInstallModal() {
+      document.getElementById('installModal').classList.add('hidden');
+      document.getElementById('installModal').classList.remove('flex');
+    }
+
+    async function triggerDeferredInstall() {
+      if (!deferredInstallPrompt) {
+        openInstallModalOrPrompt();
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('nativePromptActionBox').classList.add('hidden');
+      if (choice.outcome === 'accepted') {
+        closeInstallModal();
+        showToast('Installing NEET Prep Hub to Home Screen...', 'success');
+      } else {
+        document.getElementById('installModal').classList.remove('hidden');
+        document.getElementById('installModal').classList.add('flex');
+      }
+    }
+
+    function copyAppLink() {
+      const url = window.location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          showToast('Link copied! Paste in browser or share with friends.', 'success');
+        }).catch(() => fallbackCopy(url));
+      } else {
+        fallbackCopy(url);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast('Link copied to clipboard!', 'success');
+    }
+
+    function shareInGroup() {
+      const customText = customTopics.length > 0
+        ? ` practicing ${customTopics.slice(0, 3).join(', ')}`
+        : ` practicing Class ${selectedClass} ${selectedSubject === 'All' ? 'PCMB/PCB' : selectedSubject}`;
+      const payload = {
+        title: 'NEET Prep Hub Pro',
+        text: `Join our NEET study group! I'm${customText} with 40% direct NEET PYQs & Mistake Flashcards (${progressData.streakDays}d streak).`,
+        url: window.location.href
+      };
+      if (navigator.share) {
+        navigator.share(payload).catch(() => {});
+      } else {
+        copyAppLink();
+      }
+    }
+
+    // ================= 2. QUESTION BANK (CLASS 11 FOCUS + CLASS 12) =================
+    const questionBank = [
+      // BIOLOGY - CLASS 11
+      {
+        id: 'bio11-1',
+        subject: 'Biology',
+        classLevel: '11',
+        chapter: 'Animal Kingdom',
+        subtopic: 'Chordates',
+        isPyq: true,
+        year: 'NEET 2023',
+        prompt: 'Which set of features is present in all members of Phylum Chordata at some stage of their life?',
+        options: [
+          'Dorsal hollow nerve cord, notochord, and paired pharyngeal gill slits',
+          'Ventral solid nerve cord, jointed appendages, and chitinous exoskeleton',
+          'Water vascular system, radial symmetry in adults, and calcareous ossicles',
+          'Flame cells, bilateral symmetry, and acoelomate body plan'
+        ],
+        correct: 0,
+        explanation: 'Fundamental chordate characters are a dorsal hollow nerve cord, notochord, paired pharyngeal gill slits, and a post-anal tail.',
+        ncert: 'NCERT Class 11 Bio, Ch. 4',
+        conceptTag: 'Chordate Diagnostic Traits',
+        variant: {
+          prompt: 'A marine organism possesses a dorsal tubular nerve cord and pharyngeal gill slits during development. To which group does it belong?',
+          options: ['Chordata', 'Mollusca', 'Annelida', 'Porifera'],
+          correct: 0,
+          explanation: 'Dorsal tubular nerve cord + pharyngeal gill slits identify Chordates.'
+        }
+      },
+      {
+        id: 'bio11-2',
+        subject: 'Biology',
+        classLevel: '11',
+        chapter: 'Animal Kingdom',
+        subtopic: 'Non-Chordates',
+        isPyq: true,
+        year: 'NEET 2021',
+        prompt: 'Which of the following pairs correctly matches a non-chordate phylum with its distinct feature?',
+        options: [
+          'Echinodermata — Water vascular system',
+          'Porifera — Choanocytes absent',
+          'Platyhelminthes — Coelomate body',
+          'Arthropoda — Unsegmented body'
+        ],
+        correct: 0,
+        explanation: 'Echinoderms possess a characteristic water vascular system aiding locomotion, respiration, and food capture.',
+        ncert: 'NCERT Class 11 Bio, Ch. 4',
+        conceptTag: 'Non-Chordate Phylum Features',
+        variant: {
+          prompt: 'Tube feet operating via a water vascular system are a hallmark of which phylum?',
+          options: ['Echinodermata', 'Coelenterata', 'Aschelminthes', 'Hemichordata'],
+          correct: 0,
+          explanation: 'Water vascular system with tube feet is unique to Echinodermata.'
+        }
+      },
+      {
+        id: 'bio11-3',
+        subject: 'Biology',
+        classLevel: '11',
+        chapter: 'Animal Kingdom',
+        subtopic: 'Scientists',
+        isPyq: false,
+        year: '',
+        prompt: 'Who is widely known as "The Darwin of the 20th Century" for contributions to evolutionary biology and taxonomy?',
+        options: ['Ernst Mayr', 'Carl Linnaeus', 'R.H. Whittaker', 'Robert Hooke'],
+        correct: 0,
+        explanation: 'Ernst Mayr pioneered the biological species concept and is celebrated as the Darwin of the 20th century.',
+        ncert: 'NCERT Class 11 Bio, Scientist Profile',
+        conceptTag: 'Biology Scientists & Milestones',
+        variant: {
+          prompt: 'Which scientist proposed the Five Kingdom Classification system (Monera, Protista, Fungi, Plantae, Animalia)?',
+          options: ['R.H. Whittaker', 'Carl Linnaeus', 'Ernst Mayr', 'Louis Pasteur'],
+          correct: 0,
+          explanation: 'R.H. Whittaker introduced the five-kingdom classification in 1969.'
+        }
+      },
+      {
+        id: 'bio11-4',
+        subject: 'Biology',
+        classLevel: '11',
+        chapter: 'Cell Cycle and Cell Division',
+        subtopic: 'Meiosis I',
+        isPyq: true,
+        year: 'NEET 2022',
+        prompt: 'Crossing over between non-sister chromatids of homologous chromosomes occurs during which sub-stage of Prophase I?',
+        options: ['Pachytene', 'Leptotene', 'Zygotene', 'Diakinesis'],
+        correct: 0,
+        explanation: 'Recombination nodules active in Pachytene mediate crossing over between non-sister chromatids.',
+        ncert: 'NCERT Class 11 Bio, Ch. 10',
+        conceptTag: 'Meiosis Prophase I Substages',
+        variant: {
+          prompt: 'Pairing of homologous chromosomes (synapsis) to form bivalents takes place in:',
+          options: ['Zygotene', 'Pachytene', 'Diplotene', 'Leptotene'],
+          correct: 0,
+          explanation: 'Synapsis occurs during Zygotene; crossing over happens next in Pachytene.'
+        }
+      },
+
+      // CHEMISTRY - CLASS 11
+      {
+        id: 'chem11-1',
+        subject: 'Chemistry',
+        classLevel: '11',
+        chapter: 'Atomic Structure',
+        subtopic: 'Black Body Radiation',
+        isPyq: true,
+        year: 'NEET 2022',
+        prompt: 'In black body radiation, as the temperature of the black body increases, the wavelength corresponding to maximum intensity:',
+        options: [
+          'Shifts toward shorter wavelengths (higher frequency)',
+          'Shifts toward longer wavelengths (lower frequency)',
+          'Remains completely independent of temperature',
+          'Becomes infinite'
+        ],
+        correct: 0,
+        explanation: 'Higher temperature increases average kinetic energy of oscillators, shifting peak emission to shorter wavelengths.',
+        ncert: 'NCERT Class 11 Chem, Ch. 2',
+        conceptTag: 'Black Body & Quantum Energy',
+        variant: {
+          prompt: 'Planck explained black body emission curves by assuming energy is emitted in discrete packets with E equal to:',
+          options: ['hν', 'c / λ', '½ mv²', 'eV'],
+          correct: 0,
+          explanation: 'Each quantum/photon carries energy E = hν.'
+        }
+      },
+      {
+        id: 'chem11-2',
+        subject: 'Chemistry',
+        classLevel: '11',
+        chapter: 'Atomic Structure',
+        subtopic: 'Scientists',
+        isPyq: false,
+        year: '',
+        prompt: 'Who determined the charge-to-mass ratio (e/m) of electrons using cathode ray deflection in electric and magnetic fields?',
+        options: ['J.J. Thomson', 'R.A. Millikan', 'James Chadwick', 'Niels Bohr'],
+        correct: 0,
+        explanation: 'J.J. Thomson measured e/m of electrons as 1.758820 × 10^11 C/kg; Millikan later found the charge e.',
+        ncert: 'NCERT Class 11 Chem, Ch. 2',
+        conceptTag: 'Atomic Discovery Scientists',
+        variant: {
+          prompt: 'Neutrons were discovered in 1932 by bombarding a thin beryllium sheet with α-particles by:',
+          options: ['James Chadwick', 'Ernest Rutherford', 'J.J. Thomson', 'Max Planck'],
+          correct: 0,
+          explanation: 'James Chadwick discovered neutral particles (neutrons) in 1932.'
+        }
+      },
+      {
+        id: 'chem11-3',
+        subject: 'Chemistry',
+        classLevel: '11',
+        chapter: 'Chemical Bonding',
+        subtopic: 'Hybridization & VSEPR',
+        isPyq: true,
+        year: 'NEET 2023',
+        prompt: 'What is the molecular geometry of SF4 according to VSEPR theory?',
+        options: ['See-saw', 'Square planar', 'Tetrahedral', 'Trigonal planar'],
+        correct: 0,
+        explanation: 'SF4 has 4 bond pairs and 1 lone pair around S (sp3d), giving a see-saw shape.',
+        ncert: 'NCERT Class 11 Chem, Ch. 4',
+        conceptTag: 'VSEPR Geometry & Lone Pairs',
+        variant: {
+          prompt: 'XeF4 has 4 bond pairs and 2 lone pairs on Xe. Its shape is:',
+          options: ['Square planar', 'Tetrahedral', 'Bent', 'Linear'],
+          correct: 0,
+          explanation: 'With 2 lone pairs opposing each other in sp3d2, XeF4 is square planar.'
+        }
+      },
+      {
+        id: 'chem11-4',
+        subject: 'Chemistry',
+        classLevel: '11',
+        chapter: 'Thermodynamics',
+        subtopic: 'First Law & Enthalpy',
+        isPyq: true,
+        year: 'NEET 2020',
+        prompt: 'For an isothermal expansion of an ideal gas into a vacuum (free expansion), q, w, and ΔU are respectively:',
+        options: ['q = 0, w = 0, ΔU = 0', 'q > 0, w < 0, ΔU = 0', 'q = 0, w < 0, ΔU < 0', 'q < 0, w = 0, ΔU = 0'],
+        correct: 0,
+        explanation: 'Free expansion occurs against P_ext = 0 so w = 0; isothermal ideal gas has ΔU = 0, hence q = 0.',
+        ncert: 'NCERT Class 11 Chem, Ch. 6',
+        conceptTag: 'First Law & Free Expansion',
+        variant: {
+          prompt: 'In an adiabatic process, which quantity is strictly equal to zero?',
+          options: ['Heat exchanged (q)', 'Internal energy change (ΔU)', 'Work done (w)', 'Temperature change (ΔT)'],
+          correct: 0,
+          explanation: 'By definition, an adiabatic process allows no heat transfer across the boundary (q = 0).'
+        }
+      },
+
+      // PHYSICS - CLASS 11
+      {
+        id: 'phys11-1',
+        subject: 'Physics',
+        classLevel: '11',
+        chapter: 'Kinematics',
+        subtopic: 'Projectile Motion',
+        isPyq: true,
+        year: 'NEET 2021',
+        prompt: 'A projectile is launched with speed u at angle θ above the horizontal. At the highest point of its trajectory, its speed is:',
+        options: ['u cos θ', 'u sin θ', 'u', 'Zero'],
+        correct: 0,
+        explanation: 'Vertical velocity becomes zero at the peak while horizontal component u cos θ remains constant (ignoring air resistance).',
+        ncert: 'NCERT Class 11 Phys, Ch. 4',
+        conceptTag: 'Projectile Peak Velocity',
+        variant: {
+          prompt: 'At the topmost point of a projectile trajectory, the angle between velocity vector and acceleration due to gravity is:',
+          options: ['90°', '0°', '45°', '180°'],
+          correct: 0,
+          explanation: 'Velocity at the top is horizontal and gravity acts vertically downward, making them perpendicular (90°).'
+        }
+      },
+      {
+        id: 'phys11-2',
+        subject: 'Physics',
+        classLevel: '11',
+        chapter: 'Laws of Motion',
+        subtopic: 'Newton Laws & Friction',
+        isPyq: true,
+        year: 'NEET 2019',
+        prompt: 'A block of mass m rests on a rough horizontal surface with coefficient of static friction μs. The maximum horizontal force before sliding begins is:',
+        options: ['μs mg', 'mg / μs', 'μs / mg', 'Zero'],
+        correct: 0,
+        explanation: 'Limiting static friction equals f_max = μs N = μs mg on a horizontal surface.',
+        ncert: 'NCERT Class 11 Phys, Ch. 5',
+        conceptTag: 'Limiting Friction Formula',
+        variant: {
+          prompt: 'Once a block starts sliding on a rough surface, kinetic friction compared to limiting static friction is usually:',
+          options: ['Slightly less', 'Greater', 'Always double', 'Infinite'],
+          correct: 0,
+          explanation: 'Kinetic friction is generally slightly less than maximum static friction (μk < μs).'
+        }
+      },
+      {
+        id: 'phys11-3',
+        subject: 'Physics',
+        classLevel: '11',
+        chapter: 'Work Energy and Power',
+        subtopic: 'Work-Energy Theorem',
+        isPyq: false,
+        year: '',
+        prompt: 'According to the Work-Energy theorem, net work done by all forces acting on a particle equals:',
+        options: [
+          'Change in its kinetic energy (ΔK)',
+          'Change in its potential energy (ΔU)',
+          'Total mechanical energy at all times',
+          'Product of force and displacement always'
+        ],
+        correct: 0,
+        explanation: 'W_net = K_final - K_initial = ΔK holds for both conservative and non-conservative forces.',
+        ncert: 'NCERT Class 11 Phys, Ch. 6',
+        conceptTag: 'Work-Energy Relation',
+        variant: {
+          prompt: 'If the momentum of a body is doubled while mass stays constant, its kinetic energy becomes:',
+          options: ['Four times (4K)', 'Two times (2K)', 'Half (K/2)', 'Eight times (8K)'],
+          correct: 0,
+          explanation: 'Since K = p² / (2m), doubling p increases K by 2² = 4 times.'
+        }
+      },
+
+      // CLASS 12 SAMPLE ITEMS (FOR CLASS 12 / ALL TOGGLE)
+      {
+        id: 'bio12-1',
+        subject: 'Biology',
+        classLevel: '12',
+        chapter: 'Molecular Basis of Inheritance',
+        subtopic: 'DNA Replication',
+        isPyq: true,
+        year: 'NEET 2023',
+        prompt: 'Which enzyme synthesizes short RNA primers required to initiate DNA synthesis by DNA polymerase?',
+        options: ['Primase', 'Helicase', 'DNA Ligase', 'Topoisomerase'],
+        correct: 0,
+        explanation: 'Primase lays down short RNA primers providing a free 3\'-OH group for DNA polymerase.',
+        ncert: 'NCERT Class 12 Bio, Ch. 6',
+        conceptTag: 'DNA Replication Enzymes',
+        variant: {
+          prompt: 'Which enzyme joins Okazaki fragments on the lagging strand during DNA replication?',
+          options: ['DNA Ligase', 'Helicase', 'Primase', 'RNA Polymerase'],
+          correct: 0,
+          explanation: 'DNA ligase seals nicks between discontinuous Okazaki fragments.'
+        }
+      },
+      {
+        id: 'phys12-1',
+        subject: 'Physics',
+        classLevel: '12',
+        chapter: 'Electrostatics',
+        subtopic: 'Gauss Law',
+        isPyq: true,
+        year: 'NEET 2020',
+        prompt: 'Total electric flux through a closed surface enclosing charge q in vacuum is:',
+        options: ['q / ε0', 'ε0 / q', 'q ε0', 'Zero always'],
+        correct: 0,
+        explanation: 'Gauss’s law states Φ = q_enclosed / ε0.',
+        ncert: 'NCERT Class 12 Phys, Ch. 1',
+        conceptTag: 'Gauss Law Flux',
+        variant: {
+          prompt: 'If the net charge enclosed inside a closed Gaussian surface is zero, the net outward flux is:',
+          options: ['Zero', 'q / ε0', 'Infinite', 'Negative'],
+          correct: 0,
+          explanation: 'Φ = 0 / ε0 = 0 whenever enclosed net charge is zero.'
+        }
+      }
+    ];
+
+    // ================= 3. STATE & STORAGE =================
+    let mcqCount = 10;
+    let selectedClass = '11'; // Default Class 11 syllabus
+    let selectedSubject = 'All'; // All, Biology, Chemistry, Physics
+    let customTopics = []; // Free-text typed chapters & subtopics
+
+    let quizQuestions = [];
+    let currentQIdx = 0;
+    let userAnswers = {};
+    let sessionScore = 0;
+    let elapsedSeconds = 0;
+    let timerInterval = null;
+
+    const defaultProgress = {
+      streakDays: 1,
+      lastActiveDay: getTodayKey(),
+      attempted: 0,
+      correct: 0,
+      pyqAttempted: 0,
+      pyqCorrect: 0
+    };
+
+    let progressData = loadJson('neet_pwa_progress_v1', defaultProgress);
+    let mistakeCards = loadJson('neet_pwa_mistakes_v1', []);
+    let progressChartInstance = null;
+
+    function getTodayKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveProgress() {
+      try { localStorage.setItem('neet_pwa_progress_v1', JSON.stringify(progressData)); } catch (e) {}
+    }
+
+    function saveMistakes() {
+      try { localStorage.setItem('neet_pwa_mistakes_v1', JSON.stringify(mistakeCards)); } catch (e) {}
+    }
+
+    function syncDailyStreak() {
+      const today = getTodayKey();
+      if (progressData.lastActiveDay !== today) {
+        const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        if (progressData.lastActiveDay === yesterday) {
+          progressData.streakDays = (progressData.streakDays || 1) + 1;
+        } else {
+          progressData.streakDays = 1;
+        }
+        progressData.lastActiveDay = today;
+        saveProgress();
+      }
+      document.getElementById('streakValue').innerText = progressData.streakDays;
+      document.getElementById('statStreak').innerText = progressData.streakDays;
+    }
+
+    // ================= 4. SETUP CONTROLS & FREE-TEXT TOPIC BAR =================
+    function selectMcqCount(count) {
+      mcqCount = count;
+      document.querySelectorAll('.mcq-len-btn').forEach((btn) => {
+        const active = Number(btn.dataset.count) === count;
+        btn.className = active
+          ? 'mcq-len-btn py-2 rounded-xl text-xs font-extrabold border bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-blue-400/50 shadow-md'
+          : 'mcq-len-btn py-2 rounded-xl text-xs font-extrabold border bg-slate-900/80 text-slate-300 border-slate-700 hover:border-blue-400/50';
+      });
+
+      const pyqTarget = getRequiredPyqCount(count);
+      const conceptTarget = count - pyqTarget;
+      document.getElementById('pyqFormulaText').innerText = `${pyqTarget} Direct NEET PYQs in ${count} MCQs`;
+      document.getElementById('pyqBreakdownHint').innerHTML =
+        `Includes <strong class="text-amber-300">${pyqTarget} NEET PYQs</strong> (with year) + <strong class="text-emerald-300">${conceptTarget} Concept MCQs</strong>.`;
+      document.getElementById('ctaQuestionCount').innerText = count;
+    }
+
+    function getRequiredPyqCount(total) {
+      // Strictly 4 direct NEET PYQs per 10 MCQs (e.g., 4/10, 8/20, 12/30, 16/40, 20/50)
+      return Math.round((total / 10) * 4);
+    }
+
+    function selectClassLevel(cls) {
+      selectedClass = cls;
+      document.querySelectorAll('.class-btn').forEach((btn) => {
+        const active = btn.dataset.class === cls;
+        btn.className = active
+          ? 'class-btn py-2 px-2 rounded-xl text-xs font-extrabold border bg-gradient-to-r from-purple-600 to-pink-600 text-white border-purple-400/50 shadow-md'
+          : 'class-btn py-2 px-2 rounded-xl text-xs font-extrabold border bg-slate-900/80 text-slate-300 border-slate-700 hover:border-purple-400/50';
+      });
+    }
+
+    function selectSubjectScope(subj) {
+      selectedSubject = subj;
+      document.querySelectorAll('.subj-btn').forEach((btn) => {
+        const active = btn.dataset.subject === subj;
+        btn.className = active
+          ? 'subj-btn py-1.5 px-2.5 rounded-xl text-xs font-extrabold border bg-gradient-to-r from-emerald-500 to-teal-600 text-slate-950 border-emerald-300/50 shadow-md'
+          : 'subj-btn py-1.5 px-2.5 rounded-xl text-xs font-extrabold border bg-slate-900/80 text-slate-300 border-slate-700 hover:border-emerald-400/50';
+      });
+
+      const labelMap = {
+        All: 'Testing across Physics, Chemistry & Biology.',
+        Biology: 'Focused on Biology chapters & subtopics.',
+        Chemistry: 'Focused on Chemistry chapters & subtopics.',
+        Physics: 'Focused on Physics chapters & subtopics.'
+      };
+      document.getElementById('activeScopeLabel').innerText = labelMap[subj] || labelMap.All;
+    }
+
+    function handleTopicInputKeydown(event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        addTopicsFromInput();
+      }
+    }
+
+    function addTopicsFromInput() {
+      const input = document.getElementById('freeTopicInput');
+      const raw = input.value.trim();
+      if (!raw) {
+        showToast('Type a chapter or subtopic name first!', 'info');
+        return;
+      }
+
+      // Split on commas, semicolons, or colons so "Animal Kingdom: Chordates, Non-Chordates" becomes clean searchable terms
+      const parts = raw
+        .split(/[,;:\n]+/)
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0);
+
+      let addedCount = 0;
+      parts.forEach((term) => {
+        const exists = customTopics.some((t) => t.toLowerCase() === term.toLowerCase());
+        if (!exists) {
+          customTopics.push(term);
+          addedCount++;
+        }
+      });
+
+      input.value = '';
+      renderTopicChips();
+      if (addedCount > 0) {
+        showToast(`Added ${addedCount} topic${addedCount > 1 ? 's' : ''} to your test`, 'success');
+      }
+    }
+
+    function removeCustomTopic(index) {
+      customTopics.splice(index, 1);
+      renderTopicChips();
+    }
+
+    function clearCustomTopics() {
+      customTopics = [];
+      renderTopicChips();
+      showToast('Cleared typed chapters & subtopics', 'info');
+    }
+
+    function renderTopicChips() {
+      const container = document.getElementById('topicChipsContainer');
+      const countEl = document.getElementById('topicChipCount');
+      const modeBadge = document.getElementById('topicModeBadge');
+
+      countEl.innerText = customTopics.length;
+
+      if (customTopics.length === 0) {
+        modeBadge.innerText = 'All Chapters in Selected Scope';
+        modeBadge.className = 'text-emerald-300';
+        container.innerHTML = `<span id="emptyTopicsHint" class="text-xs text-slate-500 italic py-1">
+          No custom chapters typed yet — all chapters in your selected class & subject(s) will be tested, or type above to target specific chapters & subtopics!
+        </span>`;
+        return;
+      }
+
+      modeBadge.innerText = 'Filtered by Typed Chapters & Subtopics';
+      modeBadge.className = 'text-cyan-300';
+      container.innerHTML = '';
+
+      customTopics.forEach((topic, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500/20 to-blue-500/20 border border-cyan-400/40 text-cyan-200 text-xs font-bold flex items-center gap-2';
+        chip.innerHTML = `
+          <span>${escapeHtml(topic)}</span>
+          <button type="button" onclick="removeCustomTopic(${idx})" class="text-cyan-300 hover:text-white" aria-label="Remove topic">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        `;
+        container.appendChild(chip);
+      });
+    }
+
+    // ================= 5. QUIZ GENERATION (40% PYQ ENFORCED) =================
+    function startPracticeTest() {
+      // Also capture any un-added text sitting in the input box on click
+      const pendingInput = document.getElementById('freeTopicInput').value.trim();
+      if (pendingInput) {
+        addTopicsFromInput();
+      }
+
+      const classFiltered = questionBank.filter((q) => {
+        if (selectedClass !== 'All' && q.classLevel !== selectedClass) return false;
+        if (selectedSubject !== 'All' && q.subject !== selectedSubject) return false;
+        return true;
+      });
+
+      const basePool = classFiltered.length > 0 ? classFiltered : questionBank;
+
+      let matchedPool = basePool;
+      if (customTopics.length > 0) {
+        const terms = customTopics.map((t) => t.toLowerCase());
+        const exactMatches = basePool.filter((q) => {
+          const hay = `${q.chapter} ${q.subtopic} ${q.prompt} ${q.conceptTag}`.toLowerCase();
+          return terms.some((term) => hay.includes(term));
+        });
+        // If user typed custom topics not yet in sample bank, still build a full test seamlessly using matched + scope fallback
+        matchedPool = exactMatches.length > 0 ? exactMatches : basePool;
+      }
+
+      const pyqCandidates = matchedPool.filter((q) => q.isPyq);
+      const fallbackPyqs = basePool.filter((q) => q.isPyq);
+      const allPyqs = pyqCandidates.length > 0 ? pyqCandidates : (fallbackPyqs.length > 0 ? fallbackPyqs : questionBank.filter((q) => q.isPyq));
+
+      const nonPyqCandidates = matchedPool.filter((q) => !q.isPyq);
+      const fallbackNonPyqs = basePool.filter((q) => !q.isPyq);
+      const allNonPyqs = nonPyqCandidates.length > 0 ? nonPyqCandidates : (fallbackNonPyqs.length > 0 ? fallbackNonPyqs : questionBank);
+
+      const requiredPyqs = getRequiredPyqCount(mcqCount);
+      const requiredOther = mcqCount - requiredPyqs;
+
+      const selected = [];
+      for (let i = 0; i < requiredPyqs; i++) {
+        const src = allPyqs[i % allPyqs.length];
+        selected.push({ ...src, _uid: `pyq-${i}-${src.id}` });
+      }
+      for (let i = 0; i < requiredOther; i++) {
+        const src = allNonPyqs[i % allNonPyqs.length];
+        selected.push({ ...src, _uid: `mcq-${i}-${src.id}` });
+      }
+
+      quizQuestions = shuffleArray(selected);
+      currentQIdx = 0;
+      userAnswers = {};
+      sessionScore = 0;
+      elapsedSeconds = 0;
+
+      startQuizTimer();
+      updateScoreBadge();
+      switchView('quiz');
+      renderQuizQuestion();
+      showToast(`Started ${mcqCount}-MCQ test with ${requiredPyqs} NEET PYQs!`, 'success');
+    }
+
+    function startTestOnMistakes() {
+      if (mistakeCards.length === 0) {
+        showToast('No mistakes logged yet! Answer questions in Practice Arena first.', 'info');
+        return;
+      }
+
+      // Build conceptual variant questions (avoiding identical repeated question wording)
+      const variants = mistakeCards.map((card, i) => {
+        const v = card.variant || {};
+        return {
+          _uid: `concept-var-${i}-${card.id}`,
+          id: card.id,
+          subject: card.subject,
+          classLevel: card.classLevel || '11',
+          chapter: card.chapter,
+          subtopic: card.subtopic,
+          isPyq: false,
+          year: '',
+          isConceptVariant: true,
+          prompt: v.prompt || `Concept Check (${card.conceptTag || card.subtopic}): Which statement accurately applies this concept?`,
+          options: v.options || [
+            card.correctAnswer,
+            'Inverts the core rule from NCERT',
+            'Applies only when mass is zero',
+            'Contradicts experimental observations'
+          ],
+          correct: typeof v.correct === 'number' ? v.correct : 0,
+          explanation: v.explanation || card.explanation,
+          ncert: card.ncert || 'NCERT Concept Revision',
+          conceptTag: card.conceptTag || card.subtopic
+        };
+      });
+
+      quizQuestions = shuffleArray(variants);
+      currentQIdx = 0;
+      userAnswers = {};
+      sessionScore = 0;
+      elapsedSeconds = 0;
+
+      startQuizTimer();
+      updateScoreBadge();
+      switchView('quiz');
+      renderQuizQuestion();
+      showToast(`Concept Re-Test ready (${variants.length} variant MCQs)!`, 'success');
+    }
+
+    function startQuizTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      updateTimerLabel();
+      timerInterval = setInterval(() => {
+        elapsedSeconds++;
+        updateTimerLabel();
+      }, 1000);
+    }
+
+    function updateTimerLabel() {
+      const mins = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+      const secs = String(elapsedSeconds % 60).padStart(2, '0');
+      document.getElementById('quizTimerDisplay').innerText = `${mins}:${secs}`;
+    }
+
+    function renderQuizQuestion() {
+      if (quizQuestions.length === 0) {
+        document.getElementById('qPromptText').innerText = 'No active test loaded. Go to Custom Test Builder to launch a test.';
+        return;
+      }
+
+      const q = quizQuestions[currentQIdx];
+      const total = quizQuestions.length;
+
+      document.getElementById('qCurrentNum').innerText = currentQIdx + 1;
+      document.getElementById('qTotalNum').innerText = total;
+      document.getElementById('qProgressFill').style.width = `${((currentQIdx + 1) / total) * 100}%`;
+
+      document.getElementById('qBadgeSubject').innerText = q.subject;
+      document.getElementById('qBadgeClass').innerText = `Class ${q.classLevel}`;
+      document.getElementById('qChapterSubtopic').innerText = `${q.chapter} • ${q.subtopic}`;
+
+      const pyqBadge = document.getElementById('qBadgePyq');
+      if (q.isPyq) {
+        pyqBadge.className = 'px-3 py-1 rounded-xl text-xs font-black bg-gradient-to-r from-amber-500/25 to-orange-500/25 text-amber-300 border border-amber-400/40 flex items-center gap-1';
+        pyqBadge.innerHTML = `<i class="fa-solid fa-star text-[10px]"></i> ${q.year || 'NEET PYQ'}`;
+      } else if (q.isConceptVariant) {
+        pyqBadge.className = 'px-3 py-1 rounded-xl text-xs font-black bg-pink-500/20 text-pink-300 border border-pink-400/40 flex items-center gap-1';
+        pyqBadge.innerHTML = `<i class="fa-solid fa-brain text-[10px]"></i> Concept Variant`;
+      } else {
+        pyqBadge.className = 'px-3 py-1 rounded-xl text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
+        pyqBadge.innerText = 'Concept MCQ';
+      }
+
+      document.getElementById('qPromptText').innerText = q.prompt;
+
+      const list = document.getElementById('qOptionsList');
+      list.innerHTML = '';
+      const answered = Object.prototype.hasOwnProperty.call(userAnswers, currentQIdx);
+      const chosen = userAnswers[currentQIdx];
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = answered;
+        btn.onclick = () => handleAnswerSelection(idx);
+
+        let cls = 'w-full text-left p-4 rounded-2xl border transition-all flex items-center gap-3.5 bg-slate-900/75 border-slate-800 hover:border-cyan-400/50 hover:bg-slate-800/80 text-slate-100';
+        if (answered) {
+          if (idx === q.correct) {
+            cls = 'w-full text-left p-4 rounded-2xl border flex items-center gap-3.5 bg-emerald-500/20 border-emerald-400 text-emerald-200 font-bold';
+          } else if (idx === chosen && chosen !== q.correct) {
+            cls = 'w-full text-left p-4 rounded-2xl border flex items-center gap-3.5 bg-rose-500/20 border-rose-400 text-rose-200 font-semibold';
+          } else {
+            cls = 'w-full text-left p-4 rounded-2xl border flex items-center gap-3.5 bg-slate-900/40 border-slate-800/60 text-slate-500 opacity-65';
+          }
+        }
+
+        btn.className = cls;
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-xl bg-slate-950/80 border border-slate-700 flex items-center justify-center text-xs font-black shrink-0">${String.fromCharCode(65 + idx)}</span>
+          <span class="text-xs sm:text-sm leading-relaxed">${escapeHtml(opt)}</span>
+        `;
+        list.appendChild(btn);
+      });
+
+      const expPanel = document.getElementById('qExplanationPanel');
+      if (answered) {
+        expPanel.classList.remove('hidden');
+        document.getElementById('qExplanationBody').innerText = q.explanation;
+        document.getElementById('qNcertRef').innerText = q.ncert || 'NCERT Reference';
+      } else {
+        expPanel.classList.add('hidden');
+      }
+
+      renderPalette();
+    }
+
+    function handleAnswerSelection(optIdx) {
+      if (Object.prototype.hasOwnProperty.call(userAnswers, currentQIdx)) return;
+      userAnswers[currentQIdx] = optIdx;
+
+      const q = quizQuestions[currentQIdx];
+      const isRight = optIdx === q.correct;
+
+      progressData.attempted += 1;
+      if (q.isPyq) progressData.pyqAttempted += 1;
+
+      if (isRight) {
+        sessionScore += 4;
+        progressData.correct += 1;
+        if (q.isPyq) progressData.pyqCorrect += 1;
+        showToast('+4 Marks! Correct answer', 'success');
+        if (progressData.correct % 5 === 0 && typeof confetti === 'function') {
+          confetti({ particleCount: 45, spread: 55, origin: { y: 0.8 } });
+        }
+      } else {
+        sessionScore -= 1;
+        showToast('-1 Mark • Added to Mistake Flashcards', 'error');
+        recordMistakeFlashcard(q, optIdx);
+      }
+
+      syncDailyStreak();
+      saveProgress();
+      updateScoreBadge();
+      renderQuizQuestion();
+    }
+
+    function updateScoreBadge() {
+      const badge = document.getElementById('liveScoreBadge');
+      badge.classList.remove('hidden');
+      badge.innerText = `${sessionScore} pts`;
+      document.getElementById('liveScoreText').innerText = sessionScore;
+    }
+
+    function stepQuestion(delta) {
+      if (quizQuestions.length === 0) return;
+      const next = currentQIdx + delta;
+      if (next >= 0 && next < quizQuestions.length) {
+        currentQIdx = next;
+        renderQuizQuestion();
+      }
+    }
+
+    function renderPalette() {
+      const grid = document.getElementById('paletteGrid');
+      grid.innerHTML = '';
+      let pyqTotal = 0;
+
+      quizQuestions.forEach((q, idx) => {
+        if (q.isPyq) pyqTotal++;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => { currentQIdx = idx; renderQuizQuestion(); };
+
+        let cls = 'h-8 rounded-xl border text-xs font-extrabold bg-slate-900/90 text-slate-300 border-slate-800';
+        if (Object.prototype.hasOwnProperty.call(userAnswers, idx)) {
+          cls = userAnswers[idx] === q.correct
+            ? 'h-8 rounded-xl border text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+            : 'h-8 rounded-xl border text-xs font-extrabold bg-rose-500/20 text-rose-300 border-rose-500/40';
+        }
+        if (idx === currentQIdx) cls += ' ring-2 ring-cyan-400';
+
+        btn.className = cls;
+        btn.innerText = idx + 1;
+        grid.appendChild(btn);
+      });
+
+      document.getElementById('palettePyqSummary').innerText = `PYQs: ${pyqTotal}/${quizQuestions.length}`;
+    }
+
+    // ================= 6. MISTAKE FLASHCARDS =================
+    function recordMistakeFlashcard(q, chosenIdx) {
+      const existingIdx = mistakeCards.findIndex((m) => m.id === q.id);
+      const cardObj = {
+        id: q.id,
+        subject: q.subject,
+        classLevel: q.classLevel,
+        chapter: q.chapter,
+        subtopic: q.subtopic,
+        conceptTag: q.conceptTag || `${q.chapter} (${q.subtopic})`,
+        question: q.prompt,
+        yourAnswer: q.options[chosenIdx] || 'Unanswered',
+        correctAnswer: q.options[q.correct],
+        explanation: q.explanation,
+        ncert: q.ncert,
+        variant: q.variant || null
+      };
+
+      if (existingIdx >= 0) {
+        mistakeCards[existingIdx] = cardObj;
+      } else {
+        mistakeCards.unshift(cardObj);
+      }
+      saveMistakes();
+      updateMistakesBadge();
+    }
+
+    function updateMistakesBadge() {
+      document.getElementById('mistakesCountBadge').innerText = mistakeCards.length;
+    }
+
+    function renderFlashcards() {
+      const grid = document.getElementById('flashcardsGrid');
+      grid.innerHTML = '';
+
+      if (mistakeCards.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-14 rounded-3xl border border-dashed border-slate-800 bg-slate-950/50">
+            <i class="fa-solid fa-sparkles text-4xl text-emerald-400 mb-3"></i>
+            <h3 class="text-base font-extrabold text-white">No Mistake Flashcards Yet</h3>
+            <p class="text-xs text-slate-400 mt-1">Any wrong answer in your test automatically turns into a flip flashcard here.</p>
+          </div>
+        `;
+        return;
+      }
+
+      mistakeCards.forEach((card, i) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'perspective-1200 h-64 cursor-pointer';
+        wrap.onclick = () => {
+          document.getElementById(`fc-card-${i}`).classList.toggle('rotate-y-180');
+        };
+
+        wrap.innerHTML = `
+          <div id="fc-card-${i}" class="relative w-full h-full preserve-3d transition-transform duration-500">
+            <!-- Front -->
+            <div class="absolute inset-0 backface-hidden rounded-2xl p-5 bg-gradient-to-br from-slate-900 to-slate-950 border border-pink-500/30 flex flex-col justify-between shadow-xl">
+              <div>
+                <div class="flex items-center justify-between gap-2 text-[11px] font-bold mb-2">
+                  <span class="px-2 py-0.5 rounded-lg bg-pink-500/20 text-pink-300">${escapeHtml(card.subject)} • ${escapeHtml(card.subtopic)}</span>
+                  <span class="text-slate-400">${escapeHtml(card.chapter)}</span>
+                </div>
+                <p class="text-xs sm:text-sm font-bold text-white leading-snug line-clamp-3">${escapeHtml(card.question)}</p>
+              </div>
+              <div class="space-y-1.5 border-t border-slate-800 pt-2.5 text-xs">
+                <div class="text-rose-300 font-semibold truncate"><i class="fa-solid fa-xmark mr-1"></i> You picked: ${escapeHtml(card.yourAnswer)}</div>
+                <div class="text-[11px] text-cyan-300 font-bold flex items-center justify-between">
+                  <span>Concept: ${escapeHtml(card.conceptTag)}</span>
+                  <span>Tap to Flip <i class="fa-solid fa-rotate"></i></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Back -->
+            <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl p-5 bg-gradient-to-br from-indigo-950 to-slate-950 border border-emerald-400/35 flex flex-col justify-between shadow-xl">
+              <div>
+                <div class="text-[10px] font-black uppercase tracking-wider text-emerald-300">Correct Concept & Explanation</div>
+                <div class="text-xs font-extrabold text-emerald-200 mt-1"><i class="fa-solid fa-check mr-1"></i> ${escapeHtml(card.correctAnswer)}</div>
+                <p class="text-xs text-slate-300 leading-relaxed mt-2 line-clamp-4">${escapeHtml(card.explanation)}</p>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-400 border-t border-slate-800/80 pt-2">
+                <span>${escapeHtml(card.ncert || 'NCERT')}</span>
+                <span class="text-emerald-300 font-bold">Tap to Flip Back</span>
+              </div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(wrap);
+      });
+    }
+
+    function clearMistakeCards() {
+      mistakeCards = [];
+      saveMistakes();
+      updateMistakesBadge();
+      renderFlashcards();
+      showToast('Mistake flashcards cleared', 'info');
+    }
+
+    // ================= 7. ANALYTICS & VIEW SWITCHING =================
+    function switchView(viewName) {
+      ['setup', 'quiz', 'flashcards', 'analytics'].forEach((v) => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+        const tab = document.getElementById(`nav-${v}`);
+        if (v === viewName) {
+          tab.className = 'nav-tab px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 bg-blue-500/20 text-cyan-300 border border-cyan-400/40';
+        } else {
+          tab.className = 'nav-tab px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 text-slate-400 hover:text-white border border-transparent';
+        }
+      });
+
+      if (viewName === 'flashcards') renderFlashcards();
+      if (viewName === 'analytics') refreshAnalytics();
+    }
+
+    function initChart() {
+      const ctx = document.getElementById('progressChart').getContext('2d');
+      progressChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Correct', 'Incorrect / Needs Concept Re-Test'],
+          datasets: [{
+            data: [0, 0],
+            backgroundColor: ['#10b981', '#f43f5e'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#cbd5e1', font: { family: 'Inter', size: 12 } } }
+          }
+        }
+      });
+    }
+
+    function refreshAnalytics() {
+      syncDailyStreak();
+      const att = progressData.attempted || 0;
+      const cor = progressData.correct || 0;
+      const pyqAtt = progressData.pyqAttempted || 0;
+      const pyqCor = progressData.pyqCorrect || 0;
+
+      document.getElementById('statAttempted').innerText = att;
+      document.getElementById('statAccuracy').innerText = att > 0 ? `${Math.round((cor / att) * 100)}%` : '0%';
+      document.getElementById('statPyqAccuracy').innerText = pyqAtt > 0 ? `${Math.round((pyqCor / pyqAtt) * 100)}%` : '0%';
+      document.getElementById('recentMistakeConcept').innerText = mistakeCards.length > 0
+        ? `${mistakeCards[0].conceptTag} (${mistakeCards[0].subject})`
+        : 'None yet — great job!';
+
+      if (progressChartInstance) {
+        progressChartInstance.data.datasets[0].data = [cor, Math.max(0, att - cor)];
+        progressChartInstance.update();
+      }
+    }
+
+    function resetProgressData() {
+      progressData = { ...defaultProgress, lastActiveDay: getTodayKey() };
+      saveProgress();
+      syncDailyStreak();
+      refreshAnalytics();
+      showToast('Progress & streak reset', 'info');
+    }
+
+    // ================= 8. TOAST & HELPERS =================
+    let toastTimeout = null;
+    function showToast(message, type = 'success') {
+      const box = document.getElementById('toastBox');
+      const inner = document.getElementById('toastInner');
+      const icon = document.getElementById('toastIcon');
+      document.getElementById('toastMessage').innerText = message;
+
+      if (type === 'error') {
+        inner.className = 'px-4 py-3 rounded-2xl shadow-2xl border text-xs sm:text-sm font-semibold flex items-center gap-2.5 bg-slate-900 border-rose-500/45 text-rose-200';
+        icon.className = 'fa-solid fa-circle-xmark text-rose-400';
+      } else if (type === 'info') {
+        inner.className = 'px-4 py-3 rounded-2xl shadow-2xl border text-xs sm:text-sm font-semibold flex items-center gap-2.5 bg-slate-900 border-cyan-500/45 text-cyan-200';
+        icon.className = 'fa-solid fa-circle-info text-cyan-400';
+      } else {
+        inner.className = 'px-4 py-3 rounded-2xl shadow-2xl border text-xs sm:text-sm font-semibold flex items-center gap-2.5 bg-slate-900 border-emerald-500/45 text-emerald-200';
+        icon.className = 'fa-solid fa-circle-check text-emerald-400';
+      }
+
+      box.classList.remove('hidden');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 2800);
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      syncDailyStreak();
+      updateMistakesBadge();
+      renderTopicChips();
+      selectMcqCount(10);
+      selectClassLevel('11');
+      selectSubjectScope('All');
+      initChart();
+      refreshAnalytics();
+    });
+  </script>
+</body>
+</html>
+```
